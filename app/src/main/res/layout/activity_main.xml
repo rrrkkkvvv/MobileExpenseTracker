@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <!-- Fragment container -->
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragmentContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/screen_background"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Bottom Navigation -->
+
+    <LinearLayout
+        android:id="@+id/bottomNavigation"
+        android:layout_width="0dp"
+        android:layout_height="65dp"
+        android:orientation="horizontal"
+        android:background="@color/nav_background"
+        android:elevation="8dp"
+        android:weightSum="4"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Dashboard -->
+
+        <LinearLayout
+            android:id="@+id/navDashboard"
+            style="@style/BottomNavigationItem"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/iconDashboard"
+                style="@style/BottomNavigationIcon"
+                android:src="@drawable/ic_dashboard" />
+
+            <TextView
+                android:id="@+id/textDashboard"
+                style="@style/BottomNavigationText"
+                android:text="Dashboard" />
+
+        </LinearLayout>
+
+        <!-- Transactions -->
+
+        <LinearLayout
+            android:id="@+id/navTransactions"
+            style="@style/BottomNavigationItem"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/iconTransactions"
+                style="@style/BottomNavigationIcon"
+                android:src="@drawable/ic_transactions" />
+
+            <TextView
+                android:id="@+id/textTransactions"
+                style="@style/BottomNavigationText"
+                android:text="History" />
+
+        </LinearLayout>
+
+        <!-- Add Transaction -->
+
+        <LinearLayout
+            android:id="@+id/navAddTransaction"
+            style="@style/BottomNavigationItem"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/iconAddTransaction"
+                style="@style/BottomNavigationIcon"
+                android:src="@drawable/ic_add" />
+
+            <TextView
+                android:id="@+id/textAddTransaction"
+                style="@style/BottomNavigationText"
+                android:text="Add" />
+
+        </LinearLayout>
+
+        <!-- Currency Converter -->
+
+        <LinearLayout
+            android:id="@+id/navConverter"
+            style="@style/BottomNavigationItem"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/iconConverter"
+                style="@style/BottomNavigationIcon"
+                android:src="@drawable/ic_currency" />
+
+            <TextView
+                android:id="@+id/textConverter"
+                style="@style/BottomNavigationText"
+                android:text="Converter" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
