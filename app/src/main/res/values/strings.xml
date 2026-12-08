@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">MobileExpenseTracker</string>
+
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_transactions">Transactions</string>
+    <string name="title_add_transaction">Add Transaction</string>
+    <string name="title_currency_converter">Currency Converter</string>
+
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+
+    <string name="spending_week">Weekly Spending</string>
+    <string name="spending_month">Monthly Spending</string>
+    <string name="spending_year">Yearly Spending</string>
 </resources>
