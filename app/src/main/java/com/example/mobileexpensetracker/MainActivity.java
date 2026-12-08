@@ -14,6 +14,7 @@ import com.example.mobileexpensetracker.fragments.AddTransactionFragment;
 import com.example.mobileexpensetracker.fragments.CurrencyConverterFragment;
 import com.example.mobileexpensetracker.fragments.DashboardFragment;
 import com.example.mobileexpensetracker.fragments.TransactionsFragment;
+import com.example.mobileexpensetracker.network.FrankfurterApiClient;
 
 public class MainActivity extends AppCompatActivity {
     private static final String selected_tab = "";
