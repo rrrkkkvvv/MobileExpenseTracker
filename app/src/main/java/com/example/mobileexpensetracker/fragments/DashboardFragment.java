@@ -22,6 +22,7 @@ import com.example.mobileexpensetracker.data.repository.TransactionRepository;
 import com.example.mobileexpensetracker.model.CategorySlice;
 import com.example.mobileexpensetracker.model.Period;
 import com.example.mobileexpensetracker.model.Transaction;
+import com.example.mobileexpensetracker.model.TransactionType;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.data.PieData;
@@ -49,7 +50,8 @@ public class DashboardFragment extends Fragment {
     };
 
     private final String currencyCode = "PLN";
-    private final com.example.mobileexpensetracker.model.Period defaultPeriod = Period.WEEK;
+    private final Period defaultPeriod = Period.WEEK;
+    private Period selectedPeriod;
 
     private static final DateTimeFormatter DATE_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -86,26 +88,31 @@ public class DashboardFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        //Init
-        initializeViews(view);
-        initializeFilters();
+        selectedPeriod = defaultPeriod;
 
-        //Setup
+        initializeViews(view);
+        setupListeners();
         setupPieChartExpenses();
 
-        //Update
+        refreshAll(defaultPeriod);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshAll(selectedPeriod);
+    }
+
+    private void refreshAll(Period period) {
+        List<Transaction> transactions = transactionRepository.getAll();
+
         updateCurrentDate();
-        updateTotalBalance();
-        updateTotalIncome();
-        updateTotalExpenses();
+        updateTotals(transactions);
+
+        applyFilters(period);
     }
 
     //region Init
-    private void initializeFilters() {
-        setupListeners();
-        selectPeriod(defaultPeriod);
-    }
-
     private void initializeViews(View view) {
 
         textViewCurrentDate =
@@ -133,9 +140,18 @@ public class DashboardFragment extends Fragment {
 
     //region Setup
     private void setupListeners() {
-        buttonFilterWeek.setOnClickListener(v -> selectPeriod(Period.WEEK));
-        buttonFilterMonth.setOnClickListener(v -> selectPeriod(Period.MONTH));
-        buttonFilterYear.setOnClickListener(v -> selectPeriod(Period.YEAR));
+        buttonFilterWeek.setOnClickListener(v -> {
+            selectedPeriod = Period.WEEK;
+            applyFilters(selectedPeriod);
+        });
+        buttonFilterMonth.setOnClickListener(v -> {
+            selectedPeriod = Period.MONTH;
+            applyFilters(selectedPeriod);
+        });
+        buttonFilterYear.setOnClickListener(v -> {
+            selectedPeriod = Period.YEAR;
+            applyFilters(selectedPeriod);
+        });
     }
 
     private void setupPieChartExpenses() {
@@ -158,63 +174,22 @@ public class DashboardFragment extends Fragment {
         textViewCurrentDate.setText(text);
     }
 
-    private void updateTotalBalance() {
-        long amount = transactionRepository.getAll().stream()
-                .mapToLong(
-                        t -> {
-                            if ("EXPENSE".equals(t.getType()))
-                                return -t.getAmount();
-                            return t.getAmount();
-                        })
-                .sum();
-
-        String textAmount = String.format(
-                Locale.US,
-                "%s%,.2f",
-                currencyCode,
-                amount / 100f
-        );
-
-        textViewTotalBalance.setText(textAmount);
-    }
-
-    private void updateTotalIncome() {
-        long amount = transactionRepository.getAll().stream()
-                .filter(t -> "INCOME".equals(t.getType()))
+    private void updateTotals(List<Transaction> transactions) {
+        long incomeCents = transactions.stream()
+                .filter(t -> TransactionType.INCOME.name().equals(t.getType()))
                 .mapToLong(Transaction::getAmount)
                 .sum();
 
-        String textAmount = String.format(
-                Locale.US,
-                "%s%,.2f",
-                currencyCode,
-                amount / 100f
-        );
-
-        textViewTotalIncome.setText(textAmount);
-    }
-
-
-    private void updateTotalExpenses() {
-        long amount = transactionRepository.getAll().stream()
-                .filter(t -> "EXPENSE".equals(t.getType()))
+        long expenseCents = transactions.stream()
+                .filter(t -> TransactionType.EXPENSE.name().equals(t.getType()))
                 .mapToLong(Transaction::getAmount)
                 .sum();
 
-        String textAmount = String.format(
-                Locale.US,
-                "%s%,.2f",
-                currencyCode,
-                amount / 100f
-        );
+        long balanceCents = incomeCents - expenseCents;
 
-        textViewTotalExpenses.setText(textAmount);
-    }
-
-    private void updateFilterSelection(Period period) {
-        buttonFilterWeek.setSelected(period == Period.WEEK);
-        buttonFilterMonth.setSelected(period == Period.MONTH);
-        buttonFilterYear.setSelected(period == Period.YEAR);
+        textViewTotalBalance.setText(formatMoney(balanceCents));
+        textViewTotalIncome.setText(formatMoney(incomeCents));
+        textViewTotalExpenses.setText(formatMoney(expenseCents));
     }
 
     private void updatePeriodSpending(Period period) {
@@ -243,9 +218,8 @@ public class DashboardFragment extends Fragment {
     //endregion
 
     //region Other
-    private void selectPeriod(Period period) {
-        updateFilterSelection(period);
-        applyFilters(period);
+    private String formatMoney(long amountCents) {
+        return String.format(Locale.US, "%s%,.2f", currencyCode, amountCents / 100f);
     }
 
     private void applyFilters(Period period) {
@@ -257,7 +231,7 @@ public class DashboardFragment extends Fragment {
         List<CategorySlice> slices = new ArrayList<>();
 
         transactionRepository.getAll().stream()
-                .filter(t -> "EXPENSE".equals(t.getType()))
+                .filter(t -> TransactionType.EXPENSE.name().equals(t.getType()))
                 .filter(t -> isTransactionInPeriod(t, period, appZoneId))
                 .collect(Collectors.groupingBy(Transaction::getCategory))
                 .forEach((category, items) -> {
@@ -282,6 +256,12 @@ public class DashboardFragment extends Fragment {
     }
 
     private void buildAndApplyChartData(List<CategorySlice> slices) {
+
+        if (slices.isEmpty()) {
+            pieChartExpenses.clear();
+            pieChartExpenses.invalidate();
+            return;
+        }
 
         List<PieEntry<Void>> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();

@@ -18,7 +18,7 @@
             android:text="@string/title_dashboard"
             style="@style/Text.Title.Screen" />
 
-        <!-- Current Date -->
+        <!-- Subtitle -->
 
         <TextView
             android:id="@+id/textViewCurrentDate"
@@ -164,36 +164,45 @@
         <!--endregion-->
 
         <!--region Filter-->
-        <LinearLayout
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="25dp">
+            android:scrollbars="none">
 
-            <Button
-                android:id="@+id/buttonFilterWeek"
+            <com.google.android.material.chip.ChipGroup
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/period_week"
-                android:layout_marginEnd="12dp"
-                style="@style/FilterChip" />
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true"
+                android:layout_marginBottom="25dp">
 
-            <Button
-                android:id="@+id/buttonFilterMonth"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/period_month"
-                android:layout_marginEnd="12dp"
-                style="@style/FilterChip" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/buttonFilterWeek"
+                    style="@style/FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/period_week"/>
 
-            <Button
-                android:id="@+id/buttonFilterYear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/period_year"
-                style="@style/FilterChip" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/buttonFilterMonth"
+                    style="@style/FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/period_month"/>
 
-        </LinearLayout>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/buttonFilterYear"
+                    style="@style/FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/period_year"/>
+
+            </com.google.android.material.chip.ChipGroup>
+
+        </HorizontalScrollView>
         <!--endregion-->
 
         <!--region Card Spending-->
